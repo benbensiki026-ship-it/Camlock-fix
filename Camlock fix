@@ -1,0 +1,75 @@
+-- Auto Camlock GUI (closest player)
+-- Client-side only
+
+if game.CoreGui:FindFirstChild("AutoCamlockGUI") then
+    game.CoreGui.AutoCamlockGUI:Destroy()
+end
+
+-- Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "AutoCamlockGUI"
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 200, 0, 80)
+Frame.Position = UDim2.new(0.05, 0, 0.3, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Frame.Active = true
+Frame.Draggable = true
+
+local UICorner = Instance.new("UICorner", Frame)
+UICorner.CornerRadius = UDim.new(0, 10)
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+Title.Text = "🎯 Auto Camlock"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+
+local ToggleBtn = Instance.new("TextButton", Frame)
+ToggleBtn.Size = UDim2.new(1, -10, 0, 35)
+ToggleBtn.Position = UDim2.new(0, 5, 0, 40)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Text = "Camlock: OFF"
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.TextSize = 14
+
+local BtnCorner = Instance.new("UICorner", ToggleBtn)
+BtnCorner.CornerRadius = UDim.new(0, 8)
+
+-- Vars
+local CamLockEnabled = false
+
+-- Toggle
+ToggleBtn.MouseButton1Click:Connect(function()
+    CamLockEnabled = not CamLockEnabled
+    ToggleBtn.Text = "Camlock: " .. (CamLockEnabled and "ON" or "OFF")
+end)
+
+-- Find closest player
+local function GetClosestPlayer()
+    local closest, distance = nil, math.huge
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("Head") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Head") then
+            local mag = (LocalPlayer.Character.Head.Position - plr.Character.Head.Position).Magnitude
+            if mag < distance then
+                closest = plr
+                distance = mag
+            end
+        end
+    end
+    return closest
+end
+
+-- Camlock loop
+RunService.RenderStepped:Connect(function()
+    if CamLockEnabled then
+        local target = GetClosestPlayer()
+        if target and target.Character and target.Character:
